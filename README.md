@@ -45,7 +45,7 @@ Test plan before anyone should use it:
    then `probe` (reset into the bootloader and back, writes nothing), then `flash`.
 2. Home Assistant OS on that Pi with ZHA: the update entity end to end, including a failed flash
    and its recovery.
-3. Only then a remote instance.
+3. Only after that on installations that others rely on, one at a time.
 
 ## How it works
 
