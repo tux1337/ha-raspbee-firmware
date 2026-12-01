@@ -9,7 +9,7 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/tux1337/ha-raspbee-firmware/issues",
-  "requirements": ["pyserial>=3.5"],
+  "requirements": [],
   "single_config_entry": true,
   "version": "0.1.0"
 }
