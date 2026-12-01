@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "37 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    name: pytest (pinned Home Assistant)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements_test.txt
+      - run: ruff check custom_components tests tools
+      - run: ruff format --check custom_components tests tools
+      - run: pytest -q
+
+  # Weekly run against the newest Home Assistant, betas included, so a breaking
+  # change shows up before it reaches a stable release.
+  pytest-latest:
+    name: pytest (latest Home Assistant, including betas)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install --pre --upgrade pytest-homeassistant
+      - run: python -c "from homeassistant.const import __version__; print('Home Assistant', __version__)"
+      - run: pytest -q

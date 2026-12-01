@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RaspBee II firmware",
+        "description": "Offer dresden elektronik's firmware for the RaspBee II that ZHA uses on {path}.\n\nThis integration is in development and has not been tested on hardware yet. Nothing is installed until you press Install on the update entity; ZHA is stopped for about two minutes while the firmware is written."
+      }
+    },
+    "abort": {
+      "no_raspbee": "No ZHA entry with a RaspBee II was found. ZHA must use the deCONZ radio type on a header UART such as /dev/ttyAMA0.",
+      "already_configured": "This RaspBee II is already set up.",
+      "single_instance_allowed": "Only one RaspBee II can be set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "include_beta": "Offer beta firmware"
+        },
+        "data_description": {
+          "include_beta": "Also look in dresden elektronik's beta directory and offer a beta when it is newer than the stable release."
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}

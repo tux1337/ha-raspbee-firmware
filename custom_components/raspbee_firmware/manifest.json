@@ -1,0 +1,15 @@
+{
+  "domain": "raspbee_firmware",
+  "name": "RaspBee II Firmware",
+  "after_dependencies": ["homeassistant_hardware", "zha"],
+  "categories": ["hubs_protocols.wireless_protocols"],
+  "codeowners": ["@tux1337"],
+  "config_flow": true,
+  "documentation": "https://github.com/tux1337/ha-raspbee-firmware",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/tux1337/ha-raspbee-firmware/issues",
+  "requirements": ["pyserial>=3.5"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

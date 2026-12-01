@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RaspBee-II-Firmware",
+        "description": "Bietet die Firmware von dresden elektronik für den RaspBee II an, den ZHA an {path} nutzt.\n\nDiese Integration ist in Entwicklung und noch nicht an echter Hardware getestet. Installiert wird erst, wenn du bei der Update-Entität auf Installieren drückst; ZHA ist dann etwa zwei Minuten angehalten, während die Firmware geschrieben wird."
+      }
+    },
+    "abort": {
+      "no_raspbee": "Kein ZHA-Eintrag mit einem RaspBee II gefunden. ZHA muss den Funktyp deCONZ an einer Header-UART wie /dev/ttyAMA0 verwenden.",
+      "already_configured": "Dieser RaspBee II ist bereits eingerichtet.",
+      "single_instance_allowed": "Es kann nur ein RaspBee II eingerichtet werden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "include_beta": "Beta-Firmware anbieten"
+        },
+        "data_description": {
+          "include_beta": "Zusätzlich im Beta-Verzeichnis von dresden elektronik nachsehen und eine Beta anbieten, wenn sie neuer als die stabile Version ist."
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}
