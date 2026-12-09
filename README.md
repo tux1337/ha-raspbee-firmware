@@ -78,7 +78,7 @@ upload can always be repeated.
 
 ## Requirements
 
-- Home Assistant 2026.11 or newer, Home Assistant OS on a Raspberry Pi with the RaspBee II on the
+- Home Assistant 2026.12 or newer, Home Assistant OS on a Raspberry Pi with the RaspBee II on the
   header (Home Assistant OS gives the Core container access to the UART and the GPIO chip).
 - ZHA with radio type *deCONZ* on a header UART such as `/dev/ttyAMA0`.
 

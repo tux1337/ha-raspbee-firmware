@@ -19,8 +19,3 @@ CHANGELOG_RAW_URL = "https://raw.githubusercontent.com/wiki/dresden-elektronik/d
 CATALOG_INTERVAL = timedelta(hours=12)
 # Reading the installed version from ZHA is local and cheap.
 INSTALLED_POLL_INTERVAL = timedelta(minutes=5)
-
-DEVELOPMENT_NOTICE = (
-    "**This integration is in development and has not been tested on hardware yet.** "
-    "Installing may leave the RaspBee II without working firmware until it is flashed again."
-)

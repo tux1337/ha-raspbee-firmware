@@ -28,6 +28,9 @@
     "update": {
       "firmware": {
         "name": "Firmware"
+      },
+      "release_notes_messages": {
+        "development": "This integration is in development and has not been tested on hardware yet. Installing may leave the RaspBee II without working firmware until it is flashed again."
       }
     }
   }

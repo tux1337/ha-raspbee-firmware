@@ -69,15 +69,38 @@ async def test_unknown_while_zha_is_down(hass, config_entry, catalog, no_gateway
     assert hass.states.get(entity_id).state == STATE_UNKNOWN
 
 
-async def test_release_notes_carry_the_development_notice(hass, hass_ws_client, config_entry, catalog, gateway) -> None:
-    """Release notes: notice first, then the changelog entry."""
-    entity_id = await _setup(hass, config_entry)
+async def _release_notes(hass: HomeAssistant, hass_ws_client, entity_id: str, language: str = "en") -> dict:
     client = await hass_ws_client(hass)
-    await client.send_json({"id": 1, "type": "update/release_notes", "entity_id": entity_id})
+    await client.send_json({"id": 1, "type": "update/release_notes", "entity_id": entity_id, "language": language})
     result = await client.receive_json()
-    notes = result["result"]
-    assert notes.startswith("**This integration is in development")
-    assert "First change." in notes
+    assert result["success"]
+    return result["result"]
+
+
+async def test_release_notes_carry_the_development_notice(hass, hass_ws_client, config_entry, catalog, gateway) -> None:
+    """Update offered: development notice and do-not-interrupt above the changelog entry."""
+    entity_id = await _setup(hass, config_entry)
+    result = await _release_notes(hass, hass_ws_client, entity_id)
+    assert result["release_notes"].startswith("**0x26780700 Beta 2022-05-15**")
+    assert result["release_notes"].endswith("Channel: stable")
+    assert [m["severity"] for m in result["messages"]] == ["warning", "warning"]
+    development, interrupt = (m["message"] for m in result["messages"])
+    assert development.startswith("This integration is in development")
+    assert interrupt.startswith("Do not restart, remove power from")
+
+
+async def test_development_notice_in_german(hass, hass_ws_client, config_entry, catalog, gateway) -> None:
+    """The notice comes from the integration's own translations."""
+    entity_id = await _setup(hass, config_entry)
+    result = await _release_notes(hass, hass_ws_client, entity_id, language="de")
+    assert result["messages"][0]["message"].startswith("Diese Integration ist in Entwicklung")
+
+
+async def test_no_release_notes_messages_without_update(hass, hass_ws_client, config_entry, catalog, gateway) -> None:
+    """Nothing to install, so Home Assistant leaves the messages out."""
+    gateway.application_controller.state.node_info.version = "0x26780700"
+    entity_id = await _setup(hass, config_entry)
+    assert (await _release_notes(hass, hass_ws_client, entity_id))["messages"] == []
 
 
 @pytest.fixture

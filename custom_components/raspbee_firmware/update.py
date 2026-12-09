@@ -6,7 +6,14 @@ from datetime import datetime
 import logging
 from typing import Any
 
-from homeassistant.components.update import UpdateDeviceClass, UpdateEntity, UpdateEntityFeature
+from homeassistant.components.update import (
+    RELEASE_NOTES_MESSAGE_DO_NOT_INTERRUPT,
+    UpdateDeviceClass,
+    UpdateEntity,
+    UpdateEntityFeature,
+    UpdateReleaseNotesMessage,
+    UpdateReleaseNotesMessageSeverity,
+)
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
@@ -24,7 +31,6 @@ from .const import (
     CONF_DEVICE_PATH,
     CONF_IEEE,
     CONF_ZHA_ENTRY_ID,
-    DEVELOPMENT_NOTICE,
     DOMAIN,
     INSTALLED_POLL_INTERVAL,
 )
@@ -52,6 +58,12 @@ _LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 1
 
+RELEASE_NOTES_MESSAGE_DEVELOPMENT = UpdateReleaseNotesMessage(
+    translation_domain=DOMAIN,
+    translation_key="development",
+    severity=UpdateReleaseNotesMessageSeverity.WARNING,
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -66,11 +78,13 @@ def _device_info(hass: HomeAssistant, entry: ConfigEntry) -> DeviceInfo:
     """Our own device, shown as connected via the coordinator device ZHA created.
 
     Since Home Assistant 2026.11 a device belongs to a single config entry, so the
-    entity cannot live on ZHA's device itself.
+    entity cannot live on ZHA's device itself, and the lookup names ZHA's entry.
     """
     via_device_id = None
     if ieee := entry.data.get(CONF_IEEE):
-        zha_device = dr.async_get(hass).async_get_device(connections={(CONNECTION_ZIGBEE, ieee)})
+        zha_device = dr.async_get(hass).async_get_device_by_connection(
+            (CONNECTION_ZIGBEE, ieee), entry.data[CONF_ZHA_ENTRY_ID]
+        )
         if zha_device is not None:
             via_device_id = zha_device.id
     return DeviceInfo(
@@ -92,6 +106,8 @@ class RaspBeeFirmwareUpdate(CoordinatorEntity[FirmwareCatalogCoordinator], Updat
     _attr_supported_features = (
         UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS | UpdateEntityFeature.RELEASE_NOTES
     )
+    # Shown above the release notes while an update is offered.
+    _attr_release_notes_messages = (RELEASE_NOTES_MESSAGE_DEVELOPMENT, RELEASE_NOTES_MESSAGE_DO_NOT_INTERRUPT)
     _attr_release_url = CHANGELOG_URL
     _attr_title = "RaspBee II firmware"
 
@@ -134,11 +150,11 @@ class RaspBeeFirmwareUpdate(CoordinatorEntity[FirmwareCatalogCoordinator], Updat
         return latest.platform == installed.platform and latest > installed
 
     async def async_release_notes(self) -> str | None:
-        """Return the changelog entry, after the development notice."""
+        """Return the changelog entry; the development notice is a release notes message."""
         release = self.coordinator.data
         notes = release.notes if release and release.notes else "No changelog entry found for this version."
         channel = f"\n\nChannel: {release.channel}" if release else ""
-        return f"{DEVELOPMENT_NOTICE}\n\n{notes}{channel}"
+        return f"{notes}{channel}"
 
     async def async_added_to_hass(self) -> None:
         """Read the installed version now and then every few minutes."""
